@@ -1,0 +1,61 @@
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+// LCD setup — adjust 0x27 to 0x3F if your LCD uses a different address
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+// Define sensor and actuator pins
+#define flamePin A0
+#define gasPin A1
+#define buzzerPin 10
+#define greenLed 2
+#define redLed 3
+void setup() {
+Serial.begin(9600);
+// Initialize outputs
+pinMode(buzzerPin, OUTPUT);
+pinMode(greenLed, OUTPUT);
+pinMode(redLed, OUTPUT);
+// Initialize LCD
+lcd.init();          // Use lcd.begin(16, 2); if using older library
+lcd.backlight();
+lcd.setCursor(0, 0);
+lcd.print("System Starting...");
+delay(2000);
+lcd.clear();
+}
+
+void loop() {
+int flameVal = analogRead(flamePin);
+int gasVal = analogRead(gasPin);
+Serial.print("Flame Sensor Value: ");
+Serial.println(flameVal);
+Serial.print("Gas Sensor Value: ");
+Serial.println(gasVal);
+// Display sensor values on LCD
+lcd.setCursor(0, 0);
+lcd.print("Flame:");
+lcd.print(flameVal);
+lcd.print(" ");
+lcd.setCursor(0, 1);
+lcd.print("Gas:");
+lcd.print(gasVal);
+lcd.print("     "); // Clear leftover chars
+// Check danger conditions
+if (flameVal < 100 || gasVal > 300) {
+digitalWrite(buzzerPin, HIGH);
+digitalWrite(redLed, HIGH);
+digitalWrite(greenLed, LOW);
+lcd.setCursor(10, 0);
+lcd.print("!!");
+lcd.setCursor(10, 1);
+lcd.print("ALERT!");
+} else {
+digitalWrite(buzzerPin, LOW);
+digitalWrite(redLed, LOW);
+digitalWrite(greenLed, HIGH);
+lcd.setCursor(10, 0);
+lcd.print("OK ");
+lcd.setCursor(10, 1);
+lcd.print("Normal ");
+}
+delay(1000);
+}
